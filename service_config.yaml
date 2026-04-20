@@ -1,0 +1,61 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  annotations:
+    run.googleapis.com/ingress: all
+    run.googleapis.com/ingress-status: all
+    run.googleapis.com/maxScale: '100'
+    run.googleapis.com/urls: '["https://fbb-app-475335800335.asia-southeast1.run.app","https://fbb-app-6hzeuxd5qa-as.a.run.app"]'
+  labels:
+    cloud.googleapis.com/location: asia-southeast1
+    run.googleapis.com/satisfiesPzs: 'true'
+  name: fbb-app
+  namespace: '475335800335'
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/maxScale: '100'
+        run.googleapis.com/client-name: gcloud
+        run.googleapis.com/client-version: 470.0.0
+        run.googleapis.com/startup-cpu-boost: 'true'
+      labels:
+        client.knative.dev/nonce: pwlbbfpbip
+        run.googleapis.com/startupProbeType: Default
+    spec:
+      containerConcurrency: 80
+      containers:
+      - env:
+        - name: DB_HOST
+          value: 34.50.82.149
+        - name: DB_NAME
+          value: fbb
+        - name: DB_USER
+          value: nodeuser
+        - name: DB_PASS
+          value: rotikeju98
+        - name: DB_PORT
+          value: '5432'
+        - name: SESSION_SECRET
+          value: telkomsel-fbb-secret-key-2026
+        - name: NODE_ENV
+          value: production
+        image: asia-southeast1-docker.pkg.dev/telkomsel-retail-intelligence/cloud-run-source-deploy/fbb-app@sha256:7480c8bb86bd7e88d17bf55428d98b156247fa4e12ef201febf3d65bb49a29e7
+        ports:
+        - containerPort: 8080
+          name: http1
+        resources:
+          limits:
+            cpu: 1000m
+            memory: 512Mi
+        startupProbe:
+          failureThreshold: 1
+          periodSeconds: 240
+          tcpSocket:
+            port: 8080
+          timeoutSeconds: 240
+      serviceAccountName: 475335800335-compute@developer.gserviceaccount.com
+      timeoutSeconds: 300
+  traffic:
+  - latestRevision: true
+    percent: 100
